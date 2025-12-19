@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Cart</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header style="background: red;">
+  <h2 >Your Cart</h2>
+  <a href="index.html" style="color:white">⬅ Back</a>
+</header>
+
+<div class="products" id="cartItems"></div>
+
+<h3 style="padding:20px">
+  Total: ₹<span id="totalPrice">0</span>
+</h3>
+
+<script>
+const cartItems = document.getElementById("cartItems");
+const totalPriceEl = document.getElementById("totalPrice");
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+function renderCart() {
+  cartItems.innerHTML = "";
+  let total = 0;
+
+  if (cart.length === 0) {
+    cartItems.innerHTML = "<p>Your cart is empty</p>";
+    totalPriceEl.innerText = 0;
+    return;
+  }
+
+  cart.forEach((item, index) => {
+    total += item.price * item.qty;
+
+    cartItems.innerHTML += `
+      <div class="product">
+        <h4>${item.name}</h4>
+        <p>₹${item.price}</p>
+
+        <button onclick="decreaseQty(${index})">-</button>
+        <span> ${item.qty} </span>
+        <button onclick="increaseQty(${index})">+</button>
+
+        <br><br>
+        <button onclick="removeItem(${index})">Remove</button>
+      </div>
+    `;
+  });
+
+  totalPriceEl.innerText = total;
+}
+
+function increaseQty(index) {
+  cart[index].qty++;
+  saveCart();
+}
+
+function decreaseQty(index) {
+  cart[index].qty--;
+  if (cart[index].qty === 0) {
+    cart.splice(index, 1);
+  }
+  saveCart();
+}
+
+function removeItem(index) {
+  cart.splice(index, 1);
+  saveCart();
+}
+
+function saveCart() {
+  localStorage.setItem("cart", JSON.stringify(cart));
+  renderCart();
+}
+
+renderCart();
+</script>
+
+</body>
+</html>
